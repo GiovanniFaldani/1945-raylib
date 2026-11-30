@@ -66,7 +66,7 @@ int main(void)
 	// }, 3);
 
     Player player;
-    InitPlayer(&player, atlas, 2, 100, 100, (Vector2){350, 600});
+    InitPlayer(&player, atlas, 2, 100.f, 100.f, (Vector2){350.f, 600.f}, 37, true);
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------

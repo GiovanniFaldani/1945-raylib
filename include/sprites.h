@@ -5,7 +5,8 @@
 
 #pragma region SpriteAnimation
 // based on: https://github.com/AndrewHamel111/raylib-sprite-animation/tree/main
-typedef struct SpriteAnimation {
+typedef struct SpriteAnimation
+{
     Texture2D atlas;
     int fps;
     float timeStarted;

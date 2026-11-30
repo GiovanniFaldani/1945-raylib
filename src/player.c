@@ -1,7 +1,11 @@
 #include "player.h"
 #include <stdlib.h> // TODO use for pooling? Or just make fixed size array and delete
 
-void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int lives, const float hSpeed, const float vSpeed, const Vector2 startPos)
+#define PLAYER_SPRITE_SIDE 65
+
+void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int lives,
+    const float hSpeed, const float vSpeed, const Vector2 startPos,
+    const int collisionSide, const bool drawCollision)
 {
     // Load behavior vars
     player->lives = lives;
@@ -13,26 +17,36 @@ void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int 
     player->deathTimer = 0.f;
     player->spawnTimer = 1.f;
 
+    // Make collision box
+    player->collisionSide = collisionSide;
+    player->collision = (Rectangle) {
+        startPos.x + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide), 
+        startPos.y + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide), 
+        collisionSide, 
+        collisionSide
+    };
+    player->drawCollision = drawCollision;
+
     // Load animation data
     player->idle = CreateSpriteAnimation(atlas, 18, (Rectangle[]) {
-		(Rectangle){4, 400, 65, 65},
-		(Rectangle){70, 400, 65, 65},
-		(Rectangle){136, 400, 65, 65},
+		(Rectangle){4, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+		(Rectangle){70, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+		(Rectangle){136, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
 	}, 3);
 
     player->death = CreateSpriteAnimation(atlas, 20, (Rectangle[]) {
-        (Rectangle){4, 301, 65, 65},
-        (Rectangle){70, 301, 65, 65},
-        (Rectangle){136, 301, 65, 65},
-        (Rectangle){202, 301, 65, 65},
-        (Rectangle){268, 301, 65, 65},
-        (Rectangle){334, 301, 65, 65},
-        (Rectangle){400, 301, 65, 65},
+        (Rectangle){4, 301, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+        (Rectangle){70, 301, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+        (Rectangle){136, 301, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+        (Rectangle){202, 301, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+        (Rectangle){268, 301, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+        (Rectangle){334, 301, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+        (Rectangle){400, 301, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
     }, 7);
 
     player->spawn = CreateSpriteAnimation(atlas, 30, (Rectangle[]) {
-        (Rectangle){136, 400, 65, 65},
-        (Rectangle){202, 400, 65, 65},
+        (Rectangle){136, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
+        (Rectangle){202, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
     }, 2);
 }
 
@@ -60,9 +74,16 @@ void HandleInput(Player* const player, const float deltaTime)
     {
         // Accept no input and decrease timer
         player->deathTimer -= deltaTime;
+        if (player->deathTimer <= 0) // Death animation over, reset position to start
+        {
+            player->currPos.x = player->startPos.x;
+            player->currPos.y = player->startPos.y;
+        }
     }
     else
     {
+        // TODO collision check?
+
         // Movement input handling
         if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
             player->currPos.x -= player->hSpeed * deltaTime;
@@ -76,6 +97,10 @@ void HandleInput(Player* const player, const float deltaTime)
         // TODO Shooting input handling
 
     }
+
+    // Update collision position
+    player->collision.x = player->currPos.x + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide);
+    player->collision.y = player->currPos.y + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide);
 }
 
 void DrawPlayer(Player* const player)
@@ -85,14 +110,16 @@ void DrawPlayer(Player* const player)
 
     if(player->spawnTimer > 0) 
     {
-        DrawSpriteAnimationPro(&player->spawn, dest, origin, 0, WHITE);
+        DrawSpriteAnimationPro(&player->spawn, dest, origin, 0, SKYBLUE);
     }
     else if(player->deathTimer > 0)
     {
-        DrawSpriteAnimationPro(&player->spawn, dest, origin, 0, BLUE);
+        DrawSpriteAnimationPro(&player->death, dest, origin, 0, WHITE);
     }
     else
     {
         DrawSpriteAnimationPro(&player->idle, dest, origin, 0, WHITE);
+        if (player->drawCollision)
+            DrawRectangleLines(player->collision.x, player->collision.y, player->collisionSide, player->collisionSide, DARKBLUE);
     }
 }

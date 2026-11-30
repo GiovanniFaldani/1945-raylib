@@ -3,9 +3,11 @@
 
 #include "raylib.h"
 #include "sprites.h"
+#include <stdbool.h>
 
-typedef struct Player{
-    //
+typedef struct Player
+{
+    // Base parameters
     unsigned int lives;
     float hSpeed;
     float vSpeed;
@@ -23,10 +25,14 @@ typedef struct Player{
     // TODO bullet pooling
 
     // TODO Check how to implement collisions and delegate calls for taking damage
-
+    int collisionSide;
+    Rectangle collision;
+    bool drawCollision;
 } Player;
 
-void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int lives, const float hSpeed, const float vSpeed, const Vector2 startPos);
+void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int lives,
+    const float hSpeed, const float vSpeed, const Vector2 startPos, 
+    const int collisionSide, const bool drawCollision);
 
 void FreePlayer(Player* player);
 
