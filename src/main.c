@@ -52,21 +52,15 @@ int main(void)
 
     ChangeDirectory(appDir);
 
-    Texture2D atlas = LoadTexture("./assets/1945_atlas.png");
-    if(atlas.id == 0)
+    Image atlas = LoadImage("./assets/1945_atlas.png");
+    if(atlas.data == NULL)
     {
         TraceLog(LOG_ERROR, "Error loading sprite atlas!");
         exit(-1);
     }
 
-    // SpriteAnimation playerIdleAnim = CreateSpriteAnimation(atlas, 18, (Rectangle[]) {
-	// 	(Rectangle){4, 400, 65, 65},
-	// 	(Rectangle){70, 400, 65, 65},
-	// 	(Rectangle){136, 400, 65, 65},
-	// }, 3);
-
     Player player;
-    InitPlayer(&player, atlas, 2, 100.f, 100.f, (Vector2){350.f, 600.f}, 37, true);
+    InitPlayer(&player, &atlas, 2, 100.f, 100.f, (Vector2){350.f, 600.f}, 37, true);
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
@@ -90,6 +84,7 @@ int main(void)
         //----------------------------------------------------------------------------------
         HandleInput(&player, deltaTime);
 
+        // do collision checks here in a context that is aware of every collision object in the game
 
         // Draw
         //----------------------------------------------------------------------------------
@@ -124,8 +119,7 @@ int main(void)
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-    // Deallocate all animations
-    // DisposeSpriteAnimation(&playerIdleAnim);
+    // Deallocate all objects
     FreePlayer(&player);
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------

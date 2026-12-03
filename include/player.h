@@ -25,14 +25,14 @@ typedef struct Player
     // TODO bullet pooling
 
     // TODO Check how to implement collisions and delegate calls for taking damage
-    int collisionSide;
+    unsigned int collisionSide;
     Rectangle collision;
     bool drawCollision;
 } Player;
 
-void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int lives,
+void InitPlayer(Player* const player, const Image* const atlas, const unsigned int lives,
     const float hSpeed, const float vSpeed, const Vector2 startPos, 
-    const int collisionSide, const bool drawCollision);
+    const unsigned int collisionSide, const bool drawCollision);
 
 void FreePlayer(Player* player);
 

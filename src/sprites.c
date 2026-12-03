@@ -1,32 +1,58 @@
 #include "sprites.h"
 #include <stdlib.h>
+#include <string.h>
+
+#pragma region StaticSprite
+
+Texture2D SelectSprite(const Image* const atlas, Rectangle selector)
+{
+	Image frameImg = ImageCopy(*atlas);
+	ImageCrop(&frameImg, selector);
+	return LoadTextureFromImage(frameImg);
+}
+
+void DrawStaticSprite(const Texture2D* const sprite, const Rectangle dest, const Vector2 origin, 
+    const float rotation, const Color tint)
+{
+	const Rectangle source = (Rectangle){ 0, 0, sprite->width, sprite->height };
+	DrawTexturePro(*sprite, source, dest, origin, rotation, tint);
+}
+
+#pragma endregion
+
 
 #pragma region SpriteAnimation
-SpriteAnimation CreateSpriteAnimation(const Texture2D atlas, const int framesPerSecond, const Rectangle rectangles[], const int length)
+SpriteAnimation CreateSpriteAnimation(const Image* const atlas, const int framesPerSecond, 
+	const Rectangle frameSelectors[], const int length)
 {
     SpriteAnimation spriteAnimation =
 	{
-		.atlas = atlas,
 		.fps = framesPerSecond,
 		.timeStarted = GetTime(),
-		.rectangles = NULL,
-		.rectanglesLength = length
+		.frames = NULL,
+		.frameCount = length
 	};
 	
-	Rectangle* mem = (Rectangle*)malloc(sizeof(Rectangle) * length);
+	spriteAnimation.frames = (Texture2D*)malloc(sizeof(Texture2D) * length);
     // allocation error check
-	if (mem == NULL)
+	if (spriteAnimation.frames == NULL)
 	{
 		TraceLog(LOG_FATAL, "No memory for CreateSpriteAnimation");
-		spriteAnimation.rectanglesLength = 0;
+		spriteAnimation.frameCount = 0;
 		return spriteAnimation;
 	}
 
-	spriteAnimation.rectangles = mem;
-
-	for (int i = 0; i < length; i++)
+	// Copy as textures inside animation struct
+	Image frameImg;
+	for (int i = 0; i < length; ++i)
 	{
-		spriteAnimation.rectangles[i] = rectangles[i];		
+		// copy atlas and crop
+		frameImg = ImageCopy(*atlas);
+		ImageCrop(&frameImg, frameSelectors[i]);
+		Texture2D frame = LoadTextureFromImage(frameImg);
+
+		// copy crop to animation memory
+		memcpy(&(spriteAnimation.frames[i]), &frame, sizeof(Texture2D));
 	}
 
 	return spriteAnimation;
@@ -34,14 +60,15 @@ SpriteAnimation CreateSpriteAnimation(const Texture2D atlas, const int framesPer
 
 void DisposeSpriteAnimation(SpriteAnimation* animation)
 {
-    free(animation->rectangles);
+    free(animation->frames);
 }
 
-void DrawSpriteAnimationPro(const SpriteAnimation* const animation, const Rectangle dest, const Vector2 origin, const float rotation, const Color tint)
+void DrawSpriteAnimationPro(const SpriteAnimation* const animation, const Rectangle dest, const Vector2 origin, 
+	const float rotation, const Color tint)
 {
-    const int index = (int)((GetTime() - animation->timeStarted) * animation->fps) % animation->rectanglesLength;
+    const int index = (int)((GetTime() - animation->timeStarted) * animation->fps) % animation->frameCount;
 
-	const Rectangle source = animation->rectangles[index];
-	DrawTexturePro(animation->atlas, source, dest, origin, rotation, tint);
+	const Rectangle source = (Rectangle){ 0, 0, animation->frames[index].width, animation->frames[index].height };
+	DrawTexturePro(animation->frames[index], source, dest, origin, rotation, tint);
 }
 #pragma endregion

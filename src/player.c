@@ -1,11 +1,13 @@
 #include "player.h"
-#include <stdlib.h> // TODO use for pooling? Or just make fixed size array and delete
+#include <stdlib.h> // TODO use queue for pooling? Or just make fixed size array and delete
+#include "raymath.h"
 
 #define PLAYER_SPRITE_SIDE 65
+#define BULLET_SPRITE_SIDE // TODO look up on atlas
 
-void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int lives,
+void InitPlayer(Player* const player, const Image* const atlas, const unsigned int lives,
     const float hSpeed, const float vSpeed, const Vector2 startPos,
-    const int collisionSide, const bool drawCollision)
+    const unsigned int collisionSide, const bool drawCollision)
 {
     // Load behavior vars
     player->lives = lives;
@@ -20,8 +22,9 @@ void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int 
     // Make collision box
     player->collisionSide = collisionSide;
     player->collision = (Rectangle) {
-        startPos.x + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide), 
-        startPos.y + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide), 
+        // This is some stupid rounding error thing with floats but floorf makes the collision centered :)
+        startPos.x + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide), 
+        startPos.y + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide), 
         collisionSide, 
         collisionSide
     };
@@ -48,11 +51,13 @@ void InitPlayer(Player* const player, const Texture2D atlas, const unsigned int 
         (Rectangle){136, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
         (Rectangle){202, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
     }, 2);
+
+    // TODO init bullet pool
 }
 
 void FreePlayer(Player* player)
 {
-    // TODO Free bulet pool when implemented
+    // TODO Free player bullet pool when implemented
 
     // Free animation data
     DisposeSpriteAnimation(&player->idle);
@@ -74,16 +79,15 @@ void HandleInput(Player* const player, const float deltaTime)
     {
         // Accept no input and decrease timer
         player->deathTimer -= deltaTime;
-        if (player->deathTimer <= 0) // Death animation over, reset position to start
+        if (player->deathTimer <= 0) // Death animation over, reset position to start and respawn
         {
             player->currPos.x = player->startPos.x;
             player->currPos.y = player->startPos.y;
+            player->spawnTimer = 1.f;
         }
     }
     else
     {
-        // TODO collision check?
-
         // Movement input handling
         if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
             player->currPos.x -= player->hSpeed * deltaTime;
@@ -99,8 +103,8 @@ void HandleInput(Player* const player, const float deltaTime)
     }
 
     // Update collision position
-    player->collision.x = player->currPos.x + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide);
-    player->collision.y = player->currPos.y + (0.5f * PLAYER_SPRITE_SIDE) - (0.5f * player->collisionSide);
+    player->collision.x = player->currPos.x + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide);
+    player->collision.y = player->currPos.y + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide);
 }
 
 void DrawPlayer(Player* const player)
