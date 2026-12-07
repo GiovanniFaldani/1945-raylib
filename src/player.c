@@ -1,9 +1,5 @@
 #include "player.h"
-#include <stdlib.h> // TODO use queue for pooling? Or just make fixed size array and delete
 #include "raymath.h"
-
-#define PLAYER_SPRITE_SIDE 65
-#define BULLET_SPRITE_SIDE // TODO look up on atlas
 
 void InitPlayer(Player* const player, const Image* const atlas, const unsigned int lives,
     const float hSpeed, const float vSpeed, const Vector2 startPos,
@@ -11,6 +7,7 @@ void InitPlayer(Player* const player, const Image* const atlas, const unsigned i
 {
     // Load behavior vars
     player->lives = lives;
+    player->damage = 1;
     player->hSpeed = hSpeed;
     player->vSpeed = vSpeed;
     player->startPos = startPos;
@@ -18,13 +15,14 @@ void InitPlayer(Player* const player, const Image* const atlas, const unsigned i
 
     player->deathTimer = 0.f;
     player->spawnTimer = 1.f;
+    player->invincible = true;
 
     // Make collision box
     player->collisionSide = collisionSide;
     player->collision = (Rectangle) {
         // This is some stupid rounding error thing with floats but floorf makes the collision centered :)
-        startPos.x + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide), 
-        startPos.y + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide), 
+        startPos.x + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * collisionSide), 
+        startPos.y + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * collisionSide), 
         collisionSide, 
         collisionSide
     };
@@ -52,17 +50,28 @@ void InitPlayer(Player* const player, const Image* const atlas, const unsigned i
         (Rectangle){202, 400, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE},
     }, 2);
 
-    // TODO init bullet pool
+    // init player bullet pool
+    player->shotInterval = 0.2f;
+    player->shotCooldown = 0.f;
+    player->bulletSprite = SelectSprite(atlas, 
+        (Rectangle){4, 169, BULLET_SPRITE_SIDE, BULLET_SPRITE_SIDE});
+    
+    const unsigned int bulletCollisionSide = 16;
+    InitBulletPool(&(player->bulletPool), 20, (Vector2){10000, 10000}, &(player->bulletSprite),
+        bulletCollisionSide, player->drawCollision);
 }
 
 void FreePlayer(Player* player)
 {
-    // TODO Free player bullet pool when implemented
+    // Free player bullet pool
+    FreeBulletPool(&(player->bulletPool));
 
     // Free animation data
-    DisposeSpriteAnimation(&player->idle);
-    DisposeSpriteAnimation(&player->death);
-    DisposeSpriteAnimation(&player->spawn);
+    DisposeSpriteAnimation(&(player->idle));
+    DisposeSpriteAnimation(&(player->death));
+    DisposeSpriteAnimation(&(player->spawn));
+
+    TraceLog(LOG_INFO, "Player successfully deallocated!");
 }
 
 void HandleInput(Player* const player, const float deltaTime)
@@ -74,6 +83,9 @@ void HandleInput(Player* const player, const float deltaTime)
         player->currPos.y -= player->vSpeed * deltaTime;
         // decrease timer
         player->spawnTimer -= deltaTime;
+        
+        // when done, re-enable collision checking
+        if (player->spawnTimer <= 0) player->invincible = false;
     }
     else if(player->deathTimer > 0) // animation duration for 1 full cycle= 7/20 = 0,35s
     {
@@ -98,19 +110,49 @@ void HandleInput(Player* const player, const float deltaTime)
         if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
             player->currPos.y += player->vSpeed * deltaTime;
 
-        // TODO Shooting input handling
+        // TODO Check screen bounds and override position
 
+        // Shooting input handling
+        if(player->shotCooldown <= 0)
+        {
+            if(IsKeyDown(KEY_SPACE))
+            {
+                Bullet* b = GetBulletFromPool(&(player->bulletPool));
+                // if pool is empty, do nothing
+                if(b != NULL) 
+                {
+                    // Evil math to make things look centered
+                    Vector2 shotOrigin = {
+                        player->currPos.x + ceilf(0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * BULLET_SPRITE_SIDE) + 1,
+                        player->currPos.y + 10
+                    };
+                    ShootBullet(b, shotOrigin, (Vector2){0, -1},
+                        player->damage, 1000.f, 2.f);
+                    player->shotCooldown = player->shotInterval;
+                }
+            }
+        }
+        else
+        {
+            player->shotCooldown -= deltaTime;
+        }
     }
 
     // Update collision position
     player->collision.x = player->currPos.x + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide);
     player->collision.y = player->currPos.y + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide);
+
+    // Bullet update
+    for(int i = 0; i < player->bulletPool.size; ++i)
+    {
+        UpdateBullet(&(player->bulletPool.bullets[i]), deltaTime);
+    }
 }
 
 void DrawPlayer(Player* const player)
 {
-    Rectangle dest = { player->currPos.x, player->currPos.y, 65, 65 };
-    Vector2 origin = { 0 };
+    Rectangle dest = { player->currPos.x, player->currPos.y, PLAYER_SPRITE_SIDE, PLAYER_SPRITE_SIDE };
+    Vector2 origin = { 0, 0 };
 
     if(player->spawnTimer > 0) 
     {
@@ -123,7 +165,13 @@ void DrawPlayer(Player* const player)
     else
     {
         DrawSpriteAnimationPro(&player->idle, dest, origin, 0, WHITE);
-        if (player->drawCollision)
+        if (player->drawCollision && !player->invincible)
             DrawRectangleLines(player->collision.x, player->collision.y, player->collisionSide, player->collisionSide, DARKBLUE);
+    }
+
+    // Bullet draw
+    for(int i = 0; i < player->bulletPool.size; ++i)
+    {
+        DrawBullet(&(player->bulletPool.bullets[i]));
     }
 }

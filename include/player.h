@@ -3,28 +3,37 @@
 
 #include "raylib.h"
 #include "sprites.h"
+#include "bullet_pool.h"
 #include <stdbool.h>
+
+#define PLAYER_SPRITE_SIDE 65
 
 typedef struct Player
 {
     // Base parameters
     unsigned int lives;
+    unsigned int damage;
     float hSpeed;
     float vSpeed;
     Vector2 startPos;
     Vector2 currPos;
-
+    
     // States and animations
     float deathTimer;
     float spawnTimer;
+    bool invincible;
 
     SpriteAnimation idle;
     SpriteAnimation death;
     SpriteAnimation spawn;
+    Texture2D bulletSprite;
 
-    // TODO bullet pooling
+    // bullet pooling
+    float shotInterval;
+    float shotCooldown;
+    BulletPool bulletPool;
 
-    // TODO Check how to implement collisions and delegate calls for taking damage
+    // collisions
     unsigned int collisionSide;
     Rectangle collision;
     bool drawCollision;

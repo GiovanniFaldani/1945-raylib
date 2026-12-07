@@ -4,10 +4,12 @@
 #include "raylib.h"
 #include <stdbool.h>
 
+#define BULLET_SPRITE_SIDE 32
+
 typedef struct Bullet
 {
     // Base parameters
-    int damage;
+    unsigned int damage;
     float speed;
     Vector2 startPos;
     Vector2 currPos;
@@ -21,12 +23,16 @@ typedef struct Bullet
     Rectangle collision;
     bool drawCollision;
 
-    // Switch for pooling
+    // Pooling
     bool active;
+    float lifeTime;
 } Bullet;
 
-void InitBullet(Bullet* const bullet, const int damage, const float speed, const Vector2 startPos, 
-    const Vector2 direction, Texture2D* sprite, const unsigned int collisionSide, const bool drawCollision);
+void InitBullet(Bullet* const bullet, const Vector2 startPos, 
+    Texture2D* sprite, const unsigned int collisionSide, const bool drawCollision);
+
+void ShootBullet(Bullet* const bullet, const Vector2 origin, const Vector2 direction, 
+    const unsigned int damage, const float speed, const float lifeTime);
 
 void UpdateBullet(Bullet* const bullet, float deltaTime);
 
