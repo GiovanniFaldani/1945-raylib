@@ -29,7 +29,7 @@ typedef struct Bullet
 } Bullet;
 
 void InitBullet(Bullet* const bullet, const Vector2 startPos, 
-    Texture2D* sprite, const unsigned int collisionSide, const bool drawCollision);
+    Texture2D* const sprite, const unsigned int collisionSide, const bool drawCollision);
 
 void ShootBullet(Bullet* const bullet, const Vector2 origin, const Vector2 direction, 
     const unsigned int damage, const float speed, const float lifeTime);
@@ -37,5 +37,7 @@ void ShootBullet(Bullet* const bullet, const Vector2 origin, const Vector2 direc
 void UpdateBullet(Bullet* const bullet, float deltaTime);
 
 void DrawBullet(const Bullet* const bullet);
+
+void DeactivateBullet(Bullet* const bullet);
 
 #endif // BULLET_H

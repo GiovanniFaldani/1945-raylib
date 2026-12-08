@@ -14,6 +14,10 @@ void InitBulletPool(BulletPool* const pool, const unsigned int size, const Vecto
 
 Bullet* GetBulletFromPool(BulletPool* const pool);
 
+void UpdatePooledBullets(BulletPool* const pool, float deltaTime);
+
+void DrawPooledBullets(const BulletPool* const pool);
+
 void FreeBulletPool(BulletPool* pool);
 
 #endif // BULLET_POOL_H

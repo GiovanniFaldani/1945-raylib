@@ -35,6 +35,10 @@ void DisposeSpriteAnimation(SpriteAnimation* animation);
 void DrawSpriteAnimationPro(const SpriteAnimation* const animation, const Rectangle dest, const Vector2 origin, 
     const float rotation, const Color tint);
 
+// Draws a frame of an animation starting at the given start time, destination and origin
+void DrawSpriteAnimationProAtTime(const SpriteAnimation* const animation, const float timeStarted,
+    const Rectangle dest, const Vector2 origin, const float rotation, const Color tint);
+
 #pragma endregion
 
 #endif // SPRITES_H

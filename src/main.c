@@ -42,8 +42,8 @@ int main(void)
     // Initialization
     //--------------------------------------------------------------------------------------
 
-    const int screenWidth = 800;
-    const int screenHeight = 600;
+    const int screenWidth = 640;
+    const int screenHeight = 480;
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
 
@@ -60,7 +60,7 @@ int main(void)
     }
 
     Player player;
-    InitPlayer(&player, &atlas, 2, 100.f, 100.f, (Vector2){350.f, 600.f}, 37, true);
+    InitPlayer(&player, &atlas, 2, 100.f, 100.f, (Vector2){280.f, 500.f}, 37, true);
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
@@ -82,7 +82,7 @@ int main(void)
         //----------------------------------------------------------------------------------
         // TODO: Update your variables here
         //----------------------------------------------------------------------------------
-        HandleInput(&player, deltaTime);
+        UpdatePlayer(&player, deltaTime);
 
         // do collision checks here in a context that is aware of every collision object in the game
 

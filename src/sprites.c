@@ -67,7 +67,13 @@ void DisposeSpriteAnimation(SpriteAnimation* animation)
 void DrawSpriteAnimationPro(const SpriteAnimation* const animation, const Rectangle dest, const Vector2 origin, 
 	const float rotation, const Color tint)
 {
-    const int index = (int)((GetTime() - animation->timeStarted) * animation->fps) % animation->frameCount;
+	DrawSpriteAnimationProAtTime(animation, animation->timeStarted, dest, origin, rotation, tint);
+}
+
+void DrawSpriteAnimationProAtTime(const SpriteAnimation* const animation, const float timeStarted,
+	const Rectangle dest, const Vector2 origin, const float rotation, const Color tint)
+{
+    const int index = (int)((GetTime() - timeStarted) * animation->fps) % animation->frameCount;
 
 	const Rectangle source = (Rectangle){ 0, 0, animation->frames[index].width, animation->frames[index].height };
 	DrawTexturePro(animation->frames[index], source, dest, origin, rotation, tint);

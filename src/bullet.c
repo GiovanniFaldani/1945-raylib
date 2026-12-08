@@ -3,7 +3,7 @@
 #include "raymath.h"
 
 void InitBullet(Bullet* const bullet, const Vector2 startPos, 
-    Texture2D* sprite, const unsigned int collisionSide, const bool drawCollision)
+    Texture2D* const sprite, const unsigned int collisionSide, const bool drawCollision)
 {
     // Load behavior vars
     bullet->startPos = startPos;
@@ -14,7 +14,7 @@ void InitBullet(Bullet* const bullet, const Vector2 startPos,
     // load shared sprite
     bullet->sprite = sprite;
 
-    // Make collision box TODO finish
+    // Make collision box
     bullet->collisionSide = collisionSide;
     bullet->collision = (Rectangle){
         startPos.x + (0.5f * BULLET_SPRITE_SIDE) - floorf(0.5f * collisionSide), 
@@ -32,6 +32,8 @@ void InitBullet(Bullet* const bullet, const Vector2 startPos,
 void ShootBullet(Bullet* const bullet, const Vector2 origin, const Vector2 direction, 
     const unsigned int damage, const float speed, const float lifeTime)
 {
+    if(bullet->active) return;
+    
     bullet->direction = Vector2Normalize(direction);
     bullet->currPos = origin;
     bullet->damage = damage;
@@ -55,8 +57,7 @@ void UpdateBullet(Bullet* const bullet, float deltaTime)
     // lifeTime check to deactivate bullet and retun to pool
     if(bullet->lifeTime <= 0)
     {
-        bullet->currPos = bullet->startPos;
-        bullet->active = false;
+       DeactivateBullet(bullet);
     }
 }
 
@@ -70,5 +71,10 @@ void DrawBullet(const Bullet* const bullet)
     DrawStaticSprite(bullet->sprite, dest, origin, 0, WHITE);
     if (bullet->drawCollision)
         DrawRectangleLines(bullet->collision.x, bullet->collision.y, bullet->collisionSide, bullet->collisionSide, RED);
+}
 
+void DeactivateBullet(Bullet* const bullet)
+{
+    bullet->currPos = bullet->startPos;
+    bullet->active = false;
 }

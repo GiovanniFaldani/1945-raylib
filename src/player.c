@@ -6,7 +6,9 @@ void InitPlayer(Player* const player, const Image* const atlas, const unsigned i
     const unsigned int collisionSide, const bool drawCollision)
 {
     // Load behavior vars
+    player->HP = 3;
     player->lives = lives;
+    player->score = 0;
     player->damage = 1;
     player->hSpeed = hSpeed;
     player->vSpeed = vSpeed;
@@ -74,9 +76,10 @@ void FreePlayer(Player* player)
     TraceLog(LOG_INFO, "Player successfully deallocated!");
 }
 
-void HandleInput(Player* const player, const float deltaTime)
+void UpdatePlayer(Player* const player, const float deltaTime)
 {
-    if(player->lives <= 0) return; // No more lives, game over
+    if(player->lives == 0) return; // No more lives, game over
+
     else if(player->spawnTimer > 0)
     {
         // Move player into screen from startPos and allow no control
@@ -87,12 +90,13 @@ void HandleInput(Player* const player, const float deltaTime)
         // when done, re-enable collision checking
         if (player->spawnTimer <= 0) player->invincible = false;
     }
-    else if(player->deathTimer > 0) // animation duration for 1 full cycle= 7/20 = 0,35s
+    else if(player->deathTimer > 0) // animation duration for 1 full cycle of explosion anim = 7/20 = 0,35s
     {
         // Accept no input and decrease timer
         player->deathTimer -= deltaTime;
         if (player->deathTimer <= 0) // Death animation over, reset position to start and respawn
         {
+            player->HP = 3;
             player->currPos.x = player->startPos.x;
             player->currPos.y = player->startPos.y;
             player->spawnTimer = 1.f;
@@ -123,12 +127,15 @@ void HandleInput(Player* const player, const float deltaTime)
                 {
                     // Evil math to make things look centered
                     Vector2 shotOrigin = {
-                        player->currPos.x + ceilf(0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * BULLET_SPRITE_SIDE) + 1,
+                        player->currPos.x + ceilf(0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * BULLET_SPRITE_SIDE),
                         player->currPos.y + 10
                     };
+
+                    // TODO Add shooting sound
+
                     ShootBullet(b, shotOrigin, (Vector2){0, -1},
                         player->damage, 1000.f, 2.f);
-                    player->shotCooldown = player->shotInterval;
+                        player->shotCooldown = player->shotInterval;
                 }
             }
         }
@@ -143,10 +150,30 @@ void HandleInput(Player* const player, const float deltaTime)
     player->collision.y = player->currPos.y + (0.5f * PLAYER_SPRITE_SIDE) - floorf(0.5f * player->collisionSide);
 
     // Bullet update
-    for(int i = 0; i < player->bulletPool.size; ++i)
+    UpdatePooledBullets(&(player->bulletPool), deltaTime);
+
+    // Check for death
+    if(player->HP == 0) PlayerDeath(player);
+}
+
+// TODO call this on collision with player or player bullet
+void PlayerTakeDamage(Player* const player, const unsigned int damage)
+{
+    // TODO reduce HP and maybe play blinking animation and sound
+    if(player->HP <= damage) 
     {
-        UpdateBullet(&(player->bulletPool.bullets[i]), deltaTime);
+        player->HP = 0;
+        PlayerDeath(player);
     }
+    else player->HP -= damage;
+}
+
+void PlayerDeath(Player* const player)
+{
+    // TODO play sound
+    player->deathStartedAt = GetTime();
+    player->deathTimer = 0.35f;
+    
 }
 
 void DrawPlayer(Player* const player)
@@ -160,7 +187,7 @@ void DrawPlayer(Player* const player)
     }
     else if(player->deathTimer > 0)
     {
-        DrawSpriteAnimationPro(&player->death, dest, origin, 0, WHITE);
+        DrawSpriteAnimationProAtTime(&player->death, player->deathStartedAt, dest, origin, 0, WHITE);
     }
     else
     {
@@ -170,8 +197,5 @@ void DrawPlayer(Player* const player)
     }
 
     // Bullet draw
-    for(int i = 0; i < player->bulletPool.size; ++i)
-    {
-        DrawBullet(&(player->bulletPool.bullets[i]));
-    }
+    DrawPooledBullets(&(player->bulletPool));
 }

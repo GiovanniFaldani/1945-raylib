@@ -11,7 +11,9 @@
 typedef struct Player
 {
     // Base parameters
+    unsigned int HP;
     unsigned int lives;
+    unsigned int score;
     unsigned int damage;
     float hSpeed;
     float vSpeed;
@@ -20,6 +22,7 @@ typedef struct Player
     
     // States and animations
     float deathTimer;
+    float deathStartedAt;
     float spawnTimer;
     bool invincible;
 
@@ -45,7 +48,11 @@ void InitPlayer(Player* const player, const Image* const atlas, const unsigned i
 
 void FreePlayer(Player* player);
 
-void HandleInput(Player* const player, const float deltaTime);
+void UpdatePlayer(Player* const player, const float deltaTime);
+
+void PlayerTakeDamage(Player* const player, const unsigned int damage);
+
+void PlayerDeath(Player* const player);
 
 void DrawPlayer(Player* const player);
 

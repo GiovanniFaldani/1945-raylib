@@ -36,6 +36,24 @@ Bullet* GetBulletFromPool(BulletPool* const pool)
     return NULL;
 }
 
+void UpdatePooledBullets(BulletPool* const pool, float deltaTime)
+{
+    for(int i = 0; i < pool->size; ++i)
+    {
+        if(!pool->bullets[i].active) continue; // save some trouble for the stack by not calling function
+        UpdateBullet(&(pool->bullets[i]), deltaTime);
+    }
+}
+
+void DrawPooledBullets(const BulletPool* const pool)
+{
+    for(int i = 0; i < pool->size; ++i)
+    {
+        if(!pool->bullets[i].active) continue;
+        DrawBullet(&(pool->bullets[i]));
+    }
+}
+
 void FreeBulletPool(BulletPool* pool)
 {
     free(pool->bullets);
