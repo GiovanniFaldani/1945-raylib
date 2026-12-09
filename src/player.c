@@ -166,6 +166,8 @@ void PlayerTakeDamage(Player* const player, const unsigned int damage)
         PlayerDeath(player);
     }
     else player->HP -= damage;
+
+    TraceLog(LOG_INFO, "Player took %d damage!", damage);
 }
 
 void PlayerDeath(Player* const player)
@@ -173,7 +175,7 @@ void PlayerDeath(Player* const player)
     // TODO play sound
     player->deathStartedAt = GetTime();
     player->deathTimer = 0.35f;
-    
+    TraceLog(LOG_INFO, "Player died");
 }
 
 void DrawPlayer(Player* const player)

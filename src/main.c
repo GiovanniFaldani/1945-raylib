@@ -35,6 +35,26 @@
 #include <math.h>
 #include <stdlib.h>
 
+void CheckCollisions(Player* player, EnemyData* enemyData)
+{
+    // Check collision between player bullets and enemies
+    for(int i = 0; i < player->bulletPool.size; ++i)
+    {
+        if(!player->bulletPool.bullets[i].active) continue;
+        for (int j = 0; j < enemyData->flyStraightEnemies.size; ++j)
+        {
+            if(!enemyData->flyStraightEnemies.enemies[j].active) continue;
+            if(CheckCollisionRecs(player->bulletPool.bullets[i].collision, 
+                enemyData->flyStraightEnemies.enemies[j].collision))
+            {
+                EnemyTakeDamage(&(enemyData->flyStraightEnemies.enemies[j]),
+                    player->bulletPool.bullets[i].damage);
+                DeactivateBullet(&(player->bulletPool.bullets[i]));
+            }
+        }
+    }
+}
+
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
@@ -86,6 +106,7 @@ int main(void)
         //----------------------------------------------------------------------------------
         // TODO: Update your variables here
         //----------------------------------------------------------------------------------
+        CheckCollisions(&player, &enemyData);
         UpdatePlayer(&player, deltaTime);
         UpdateEnemyData(&enemyData, deltaTime);
 

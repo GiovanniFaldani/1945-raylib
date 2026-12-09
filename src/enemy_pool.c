@@ -7,13 +7,13 @@ void InitEnemyPool(EnemyPool* const pool, const EnemyType type,  const unsigned 
     const unsigned int collisionSide, const bool drawCollision, BulletPool* const bulletPool)
 {
     // TODO init the given size of enemies of given type
-    TraceLog(LOG_INFO, "Initializing enemy \"%s\" pool...", type);
+    TraceLog(LOG_INFO, "Initializing enemy pool...", type);
     pool->size = size;
 
     pool->enemies = (Enemy*)malloc(size * sizeof(Enemy));
     if(pool->enemies == NULL)
     {
-        TraceLog(LOG_FATAL, "Could not initialize enemy \"%s\" pool", type);
+        TraceLog(LOG_FATAL, "Could not initialize enemy pool", type);
         exit(-2);
     }
 
@@ -23,7 +23,7 @@ void InitEnemyPool(EnemyPool* const pool, const EnemyType type,  const unsigned 
             startPos, enemySprite, enemyDeath, collisionSide, drawCollision);
     }
 
-    TraceLog(LOG_INFO, "Bullet Pool Initialized!");
+    TraceLog(LOG_INFO, "Enemy Pool Initialized!");
 }
 
 void FreeEnemyPool(EnemyPool* pool)

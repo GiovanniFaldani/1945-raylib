@@ -84,6 +84,11 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
             enemy->collisionSide, 
             enemy->collisionSide
         };
+
+        if(enemy->deathTimer <= 0)
+        {
+            DeactivateEnemy(enemy);
+        }
     }
     else if(enemy->lifeTime > 0)
     {

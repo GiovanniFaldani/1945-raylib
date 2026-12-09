@@ -19,9 +19,9 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas)
         (Rectangle){70, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
         (Rectangle){103, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
         (Rectangle){136, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
+        (Rectangle){169, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
         (Rectangle){202, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
-        (Rectangle){268, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
-        (Rectangle){334, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
+        (Rectangle){235, 169, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE},
     }, 6);
 
     data->flyStraightSprite = SelectSprite(atlas,
@@ -43,12 +43,12 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas)
 
 void FreeEnemyData(EnemyData* data)
 {
+    FreeBulletPool(&(data->bullets));
+    
     FreeEnemyPool(&(data->flyStraightEnemies));
     FreeEnemyPool(&(data->flyDiagonalREnemies));
     FreeEnemyPool(&(data->flyDiagonalLEnemies));
     FreeEnemyPool(&(data->bossEnemies));
-
-    FreeBulletPool(&(data->bullets));
 
     DisposeSpriteAnimation(&(data->death));
     DisposeSpriteAnimation(&(data->bossDeath));
