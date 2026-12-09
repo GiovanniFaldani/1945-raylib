@@ -24,6 +24,14 @@ void InitBulletPool(BulletPool* const pool, const unsigned int size, const Vecto
     TraceLog(LOG_INFO, "Bullet Pool Initialized!");
 }
 
+void FreeBulletPool(BulletPool* pool)
+{
+    free(pool->bullets);
+    pool->size = 0;
+
+    TraceLog(LOG_INFO, "Bullet Pool successfully deallocated!");
+}
+
 Bullet* GetBulletFromPool(BulletPool* const pool)
 {
     for(int i = 0; i < pool->size; ++i)
@@ -52,12 +60,4 @@ void DrawPooledBullets(const BulletPool* const pool)
         if(!pool->bullets[i].active) continue;
         DrawBullet(&(pool->bullets[i]));
     }
-}
-
-void FreeBulletPool(BulletPool* pool)
-{
-    free(pool->bullets);
-    pool->size = 0;
-
-    TraceLog(LOG_INFO, "Bullet Pool successfully deallocated!");
 }

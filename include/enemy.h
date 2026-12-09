@@ -7,12 +7,14 @@
 #include <stdbool.h>
 
 #define ENEMY_SPRITE_SIDE 32
+#define BOSS_SPRITE_SIDE 98
 
 typedef enum EnemyType
 {
     FlyStraight,
     FlyDiagonalR,
     FlyDiagonalL,
+    Boss
 } EnemyType;
 
 typedef struct Enemy

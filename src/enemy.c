@@ -109,6 +109,9 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
                 enemy->currPos.x -= enemy->hSpeed * deltaTime;
                 enemy->currPos.y += enemy->vSpeed * deltaTime;
                 break;
+            case Boss:
+                // TODO set boss entrance behavior
+                break;
             default:
                 break;
         }
@@ -126,13 +129,13 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
                     // Evil math to make things look centered
                     Vector2 shotOrigin = {
                         enemy->currPos.x + ceilf(0.5f * ENEMY_SPRITE_SIDE) - floorf(0.5f * BULLET_SPRITE_SIDE),
-                        enemy->currPos.y + ENEMY_SPRITE_SIDE
+                        enemy->currPos.y - 8
                     };
 
                     // TODO Add shooting sound
 
                     ShootBullet(b, shotOrigin, direction,
-                        enemy->damage, 1000.f, 2.f);
+                        enemy->damage, 500.f, 2.f);
                         enemy->shotCooldown = enemy->shotInterval;
                 }
             }

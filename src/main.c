@@ -30,6 +30,7 @@
 
 #include "raylib.h"
 #include "player.h"
+#include "enemy_manager.h"
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
@@ -62,6 +63,9 @@ int main(void)
     Player player;
     InitPlayer(&player, &atlas, 2, 100.f, 100.f, (Vector2){280.f, 500.f}, 37, true);
 
+    EnemyData enemyData;
+    InitEnemyData(&enemyData, &atlas);
+
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
@@ -83,6 +87,7 @@ int main(void)
         // TODO: Update your variables here
         //----------------------------------------------------------------------------------
         UpdatePlayer(&player, deltaTime);
+        UpdateEnemyData(&enemyData, deltaTime);
 
         // do collision checks here in a context that is aware of every collision object in the game
 
@@ -112,6 +117,7 @@ int main(void)
 		    // DrawSpriteAnimationPro(&playerIdleAnim, dest, origin, 0, WHITE);
 
             DrawPlayer(&player);
+            DrawEnemyData(&enemyData);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -120,6 +126,7 @@ int main(void)
     // De-Initialization
     //--------------------------------------------------------------------------------------
     // Deallocate all objects
+    FreeEnemyData(&enemyData);
     FreePlayer(&player);
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
