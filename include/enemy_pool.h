@@ -20,7 +20,7 @@ void FreeEnemyPool(EnemyPool* pool);
 
 Enemy* GetEnemyFromPool(EnemyPool* const pool);
 
-void UpdatePooledEnemies(EnemyPool* const pool, float deltaTime);
+void UpdatePooledEnemies(EnemyPool* const pool, ExtraLifePool* const extraLifePool, float deltaTime);
 
 void DrawPooledEnemies(const EnemyPool* const pool);
 

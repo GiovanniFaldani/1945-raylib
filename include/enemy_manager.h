@@ -46,7 +46,7 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas);
 
 void FreeEnemyData(EnemyData* data);
 
-void UpdateEnemyData(EnemyData* const data, float deltaTime);
+void UpdateEnemyData(EnemyData* const data, ExtraLifePool* const extraLifePool, float deltaTime);
 
 void DrawEnemyData(const EnemyData* const data);
 

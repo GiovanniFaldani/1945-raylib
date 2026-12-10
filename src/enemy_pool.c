@@ -47,12 +47,12 @@ Enemy* GetEnemyFromPool(EnemyPool* const pool)
     return NULL;
 }
 
-void UpdatePooledEnemies(EnemyPool* const pool, float deltaTime)
+void UpdatePooledEnemies(EnemyPool* const pool, ExtraLifePool* const extraLifePool, float deltaTime)
 {
     for(int i = 0; i < pool->size; ++i)
     {
         if(!(pool->enemies[i].active)) continue; // save some trouble for the stack by not calling function
-        UpdateEnemy(&(pool->enemies[i]), deltaTime);
+        UpdateEnemy(&(pool->enemies[i]), extraLifePool, deltaTime);
     }
 }
 

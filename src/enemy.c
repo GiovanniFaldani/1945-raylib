@@ -1,5 +1,6 @@
 #include "enemy.h"
 #include "raymath.h"
+#include <stdlib.h>
 
 void InitEnemy(Enemy* const enemy, EnemyType type, BulletPool* const bulletPool, const unsigned int startHP,
     const unsigned int damage, const float hSpeed, const float vSpeed, const float shotInterval,
@@ -47,11 +48,6 @@ void InitEnemy(Enemy* const enemy, EnemyType type, BulletPool* const bulletPool,
     enemy->explosion = explosion;
 }
 
-void FreeEnemy(Enemy* enemy)
-{
-    // FIXME delete if useless
-}
-
 void SpawnEnemy(Enemy* const enemy, const Vector2 position, const float lifeTime)
 {
     if(enemy->active) return;
@@ -70,7 +66,7 @@ void SpawnEnemy(Enemy* const enemy, const Vector2 position, const float lifeTime
     };
 }
 
-void UpdateEnemy(Enemy* const enemy, float deltaTime)
+void UpdateEnemy(Enemy* const enemy, ExtraLifePool* const extraLifePool, float deltaTime)
 {
     if(!enemy->active) return;
 
@@ -89,6 +85,15 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
 
         if(enemy->deathTimer <= 0)
         {
+            if(rand() % 100 < EXTRALIFE_SPAWN_CHANCE) 
+            {
+                // Get extra life from pool and spawn
+                ExtraLife* l = GetExtraLifeFromPool(extraLifePool);
+                if (l != NULL)
+                {
+                    SpawnExtraLife(l, enemy->currPos, 200.f, 5.f);
+                }
+            }
             DeactivateEnemy(enemy, false);
         }
     }

@@ -58,6 +58,8 @@ void UpdatePlayer(Player* const player, const float deltaTime);
 
 void PlayerScoreUp(Player* const player, const unsigned int score);
 
+void PlayerExtraLife(Player* const player);
+
 void PlayerTakeDamage(Player* const player, const unsigned int damage);
 
 void PlayerDeath(Player* const player);

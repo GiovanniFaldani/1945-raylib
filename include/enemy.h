@@ -4,6 +4,7 @@
 #include "raylib.h"
 #include "sprites.h"
 #include "bullet_pool.h"
+#include "extralife.h"
 #include <stdbool.h>
 
 #define ENEMY_SPRITE_SIDE 32
@@ -67,11 +68,9 @@ void InitEnemy(Enemy* const enemy, EnemyType type, BulletPool* const bulletPool,
     const Vector2 startPos, Texture2D* const enemySprite, SpriteAnimation* const death, 
     const unsigned int collisionSide, const bool drawCollision, Sound* const shooting, Sound* const explosion);
 
-void FreeEnemy(Enemy* enemy);
-
 void SpawnEnemy(Enemy* const enemy, const Vector2 position, const float lifeTime);
 
-void UpdateEnemy(Enemy* const enemy, float deltaTime);
+void UpdateEnemy(Enemy* const enemy, ExtraLifePool* const extraLifePool, float deltaTime);
 
 void EnemyTakeDamage(Enemy* const enemy, const unsigned int damage);
 

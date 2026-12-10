@@ -190,6 +190,11 @@ void PlayerScoreUp(Player* const player, const unsigned int score)
     player->score += score;
 }
 
+void PlayerExtraLife(Player* const player)
+{
+    if(player->lives < 6) player->lives++;
+}
+
 void PlayerTakeDamage(Player* const player, const unsigned int damage)
 {
     // reduce HP and TODO maybe play blinking animation

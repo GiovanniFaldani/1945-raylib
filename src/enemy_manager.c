@@ -82,7 +82,7 @@ void FreeEnemyData(EnemyData* data)
     DisposeSpriteAnimation(&(data->bossDeath));
 }
 
-void UpdateEnemyData(EnemyData* const data, float deltaTime)
+void UpdateEnemyData(EnemyData* const data, ExtraLifePool* const extraLifePool, float deltaTime)
 {
     // Spawn Fly straight enemies
     if(data->flyStraightSpawnCooldown > 0)
@@ -138,9 +138,9 @@ void UpdateEnemyData(EnemyData* const data, float deltaTime)
         }
     }
 
-    UpdatePooledEnemies(&(data->flyStraightEnemies), deltaTime);
-    UpdatePooledEnemies(&(data->flyDiagonalREnemies), deltaTime);
-    UpdatePooledEnemies(&(data->flyDiagonalLEnemies), deltaTime);
+    UpdatePooledEnemies(&(data->flyStraightEnemies), extraLifePool, deltaTime);
+    UpdatePooledEnemies(&(data->flyDiagonalREnemies), extraLifePool, deltaTime);
+    UpdatePooledEnemies(&(data->flyDiagonalLEnemies), extraLifePool, deltaTime);
 
     UpdatePooledBullets(&(data->bulletPool), deltaTime);
 }

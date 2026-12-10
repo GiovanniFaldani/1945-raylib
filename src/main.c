@@ -14,13 +14,14 @@ int bossSpawnCount = 0;
 #include "enemy_manager.h"
 #include "ui.h"
 #include "background.h"
+#include "extralife.h"
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
 
 int gameOver = 0;
 
-void CheckCollisions(Player* player, EnemyData* enemyData)
+void CheckCollisions(Player* player, EnemyData* enemyData, ExtraLifePool* extraLifePool)
 {
     // Check collision between player bullets and enemies
     for(int i = 0; i < player->bulletPool.size; ++i)
@@ -84,6 +85,20 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
                 DeactivateBullet(&(player->bulletPool.bullets[i]));
                 break;
             }
+        }
+    }
+
+    // check extra lives collision with player
+    for(int i = 0; i < extraLifePool->size; ++i)
+    {
+        if(!extraLifePool->extraLives[i].active) continue;
+        if(CheckCollisionRecs(player->collision, 
+                extraLifePool->extraLives[i].collision))
+        {
+            PlayerExtraLife(player);
+            DeactivateExtraLife(&(extraLifePool->extraLives[i]));
+            PlayerScoreUp(&player, 500);
+            break;
         }
     }
 
@@ -184,6 +199,9 @@ int main(void)
     UI ui;
     InitUI(&ui, &atlas);
 
+    ExtraLifePool extraLifePool;
+    InitExtraLifePool(&extraLifePool, 5, &atlas, 16, false);
+
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
@@ -218,12 +236,12 @@ int main(void)
         }
         else
         {
+            CheckCollisions(&player, &enemyData, &extraLifePool);
             UpdateBackground(&bg, deltaTime);
-            CheckCollisions(&player, &enemyData);
             UpdatePlayer(&player, deltaTime);
-            UpdateEnemyData(&enemyData, deltaTime);
+            UpdateEnemyData(&enemyData, &extraLifePool, deltaTime);
+            UpdatePooledExtraLives(&extraLifePool, deltaTime);
         }
-
 
         // Draw
         //----------------------------------------------------------------------------------
@@ -233,6 +251,7 @@ int main(void)
             DrawBackground(&bg);
             DrawPlayer(&player);
             DrawEnemyData(&enemyData);
+            DrawPooledExtraLives(&extraLifePool);
             DrawUI(&ui, &player);
 
         EndDrawing();
@@ -246,6 +265,7 @@ int main(void)
     FreePlayer(&player);
     FreeEnemyData(&enemyData);
     FreeUI(&ui);
+    FreeExtraLifePool(&extraLifePool);
     UnloadMusicStream(music);
     CloseAudioDevice();
     CloseWindow();        // Close window and OpenGL context
