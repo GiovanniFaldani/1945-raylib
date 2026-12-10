@@ -1,5 +1,5 @@
-New-Item -Path "." -Name "bin" -ItemType "Directory"
-Copy-Item -Path ".\assets" -Destination ".\bin\assets" -Recurse
-Copy-Item ".\lib\raylib.dll" -Destination ".\bin"
+New-Item -Path "." -Name "build" -ItemType "Directory"
+Copy-Item -Path ".\assets" -Destination ".\build\assets" -Recurse
+Copy-Item ".\lib\raylib.dll" -Destination ".\build"
 # TODO Remember to update with additional source files
 clang -I .\include\ -o .\bin\1945.exe -L .\lib -l raylibdll .\src\*.c

@@ -1,4 +1,7 @@
 // Build command: clang -I .\include\ -o .\bin\1945.exe -L .\lib -l raylibdll .\src\main.c
+// Build using CMake:
+// cmake -B build
+// cmake --build build --config Release
 
 // spawn counts
 int flyStraightSpawnCount = 40;
