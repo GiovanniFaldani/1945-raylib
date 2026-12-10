@@ -97,7 +97,7 @@ void CheckCollisions(Player* player, EnemyData* enemyData, ExtraLifePool* extraL
         {
             PlayerExtraLife(player);
             DeactivateExtraLife(&(extraLifePool->extraLives[i]));
-            PlayerScoreUp(&player, 500);
+            PlayerScoreUp(player, 500);
             break;
         }
     }
