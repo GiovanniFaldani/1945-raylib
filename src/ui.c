@@ -11,6 +11,7 @@ void InitUI(UI* const ui, const Image* const atlas)
 
 void FreeUI(UI* ui)
 {
+    UnloadTexture(ui->livesSprite);
     DisposeSpriteAnimation(&(ui->gameOver));
 }
 

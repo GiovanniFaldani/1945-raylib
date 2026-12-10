@@ -80,6 +80,8 @@ void FreePlayer(Player* player)
     FreeBulletPool(&(player->bulletPool));
 
     // Free animation data
+    UnloadTexture(player->bulletSprite);
+
     DisposeSpriteAnimation(&(player->idle));
     DisposeSpriteAnimation(&(player->death));
     DisposeSpriteAnimation(&(player->spawn));

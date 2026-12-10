@@ -10,6 +10,7 @@ int bossSpawnCount = 0;
 #include "player.h"
 #include "enemy_manager.h"
 #include "ui.h"
+#include "background.h"
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
@@ -168,8 +169,11 @@ int main(void)
     PlayMusicStream(music);
     SetMasterVolume(.5f);
 
+    Background bg;
+    InitBackground(&bg, &atlas, 100, 100);
+
     Player player;
-    InitPlayer(&player, &atlas, 3, 300.f, 300.f, (Vector2){280.f, 400.f}, 37, true);
+    InitPlayer(&player, &atlas, 3, 300.f, 300.f, (Vector2){280.f, 400.f}, 37, false);
 
     EnemyData enemyData;
     InitEnemyData(&enemyData, &atlas);
@@ -211,6 +215,7 @@ int main(void)
         }
         else
         {
+            UpdateBackground(&bg, deltaTime);
             CheckCollisions(&player, &enemyData);
             UpdatePlayer(&player, deltaTime);
             UpdateEnemyData(&enemyData, deltaTime);
@@ -222,7 +227,7 @@ int main(void)
         BeginDrawing();
 
             ClearBackground(BLUE);
-
+            DrawBackground(&bg);
             DrawPlayer(&player);
             DrawEnemyData(&enemyData);
             DrawUI(&ui, &player);
@@ -234,6 +239,7 @@ int main(void)
     // De-Initialization
     //--------------------------------------------------------------------------------------
     // Deallocate all objects
+    FreeBackground(&bg);
     FreePlayer(&player);
     FreeEnemyData(&enemyData);
     FreeUI(&ui);

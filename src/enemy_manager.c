@@ -4,7 +4,7 @@
 
 void InitEnemyData(EnemyData* const data, const Image* const atlas)
 {
-    // set random seed
+    // set random seed (program wide)
     srand((unsigned)time(NULL));
 
     // maybe consider making a different pool for boss bullets
@@ -35,18 +35,18 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas)
     data->explosion = LoadSound("assets/audio/snd_explosion2.wav");
 
     // Initialize pools
-    InitBulletPool(&(data->bulletPool), 50, (Vector2){-10000, 10000}, &(data->bulletSprite), 16, true);
+    InitBulletPool(&(data->bulletPool), 50, (Vector2){-10000, 10000}, &(data->bulletSprite), 16, false);
 
     InitEnemyPool(&(data->flyStraightEnemies), FlyStraight, 5, 1, 1, 50.f, 50.f, 2.f,
-        (Vector2){-10000, -10000}, &(data->flyStraightSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
+        (Vector2){-10000, -10000}, &(data->flyStraightSprite), &(data->death), ENEMY_SPRITE_SIDE, false,
         &(data->shooting), &(data->explosion), &(data->bulletPool));
 
     InitEnemyPool(&(data->flyDiagonalREnemies), FlyDiagonalR, 2, 1, 1, 100.f, 100.f, 1.5f,
-        (Vector2){-10000, -10000}, &(data->flyDiagonalRSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
+        (Vector2){-10000, -10000}, &(data->flyDiagonalRSprite), &(data->death), ENEMY_SPRITE_SIDE, false,
         &(data->shooting), &(data->explosion), &(data->bulletPool));
     
     InitEnemyPool(&(data->flyDiagonalLEnemies), FlyDiagonalL, 2, 1, 1, 100.f, 100.f, 1.5f,
-        (Vector2){-10000, -10000}, &(data->flyDiagonalLSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
+        (Vector2){-10000, -10000}, &(data->flyDiagonalLSprite), &(data->death), ENEMY_SPRITE_SIDE, false,
         &(data->shooting), &(data->explosion), &(data->bulletPool));
 
     data->bossEnemies.size = 0;
@@ -71,6 +71,12 @@ void FreeEnemyData(EnemyData* data)
     FreeEnemyPool(&(data->flyDiagonalREnemies));
     FreeEnemyPool(&(data->flyDiagonalLEnemies));
     FreeEnemyPool(&(data->bossEnemies));
+
+    UnloadTexture(data->bulletSprite);
+    UnloadTexture(data->flyStraightSprite);
+    UnloadTexture(data->flyDiagonalRSprite);
+    UnloadTexture(data->flyDiagonalLSprite);
+    UnloadTexture(data->bossSprite);
 
     DisposeSpriteAnimation(&(data->death));
     DisposeSpriteAnimation(&(data->bossDeath));
