@@ -13,7 +13,8 @@ typedef struct EnemyPool
 void InitEnemyPool(EnemyPool* const pool, const EnemyType type,  const unsigned int size, const unsigned int startHP,
     const unsigned int damage, const float hSpeed, const float vSpeed, const float shotInterval,
     const Vector2 startPos, Texture2D* const enemySprite, SpriteAnimation* const enemyDeath,
-    const unsigned int collisionSide, const bool drawCollision, BulletPool* const bulletPool);
+    const unsigned int collisionSide, const bool drawCollision, Sound* const shooting, 
+    Sound* const explosion, BulletPool* const bulletPool);
 
 void FreeEnemyPool(EnemyPool* pool);
 

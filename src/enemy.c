@@ -4,7 +4,7 @@
 void InitEnemy(Enemy* const enemy, EnemyType type, BulletPool* const bulletPool, const unsigned int startHP,
     const unsigned int damage, const float hSpeed, const float vSpeed, const float shotInterval,
     const Vector2 startPos, Texture2D* const enemySprite, SpriteAnimation* const death, 
-    const unsigned int collisionSide, const bool drawCollision)
+    const unsigned int collisionSide, const bool drawCollision, Sound* const shooting, Sound* const explosion)
 {
     // Load behavior vars
     enemy->type = type;
@@ -43,6 +43,8 @@ void InitEnemy(Enemy* const enemy, EnemyType type, BulletPool* const bulletPool,
     };
     enemy->drawCollision = drawCollision;
 
+    enemy->shooting = shooting;
+    enemy->explosion = explosion;
 }
 
 void FreeEnemy(Enemy* enemy)
@@ -87,7 +89,7 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
 
         if(enemy->deathTimer <= 0)
         {
-            DeactivateEnemy(enemy);
+            DeactivateEnemy(enemy, false);
         }
     }
     else if(enemy->lifeTime > 0)
@@ -137,8 +139,7 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
                         enemy->currPos.y - 8
                     };
 
-                    // TODO Add shooting sound
-
+                    PlaySound(*(enemy->shooting));
                     ShootBullet(b, shotOrigin, direction,
                         enemy->damage, 500.f, 2.f);
                         enemy->shotCooldown = enemy->shotInterval;
@@ -148,7 +149,7 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
 
         if(enemy->lifeTime <= 0)
         {
-            DeactivateEnemy(enemy);
+            DeactivateEnemy(enemy, false);
         }
 
         // Update collision
@@ -157,7 +158,6 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
     }
 }
 
-// TODO call this on collision with player or player bullet
 void EnemyTakeDamage(Enemy* const enemy, const unsigned int damage)
 {
     if(!enemy->active) return;
@@ -173,6 +173,7 @@ void EnemyTakeDamage(Enemy* const enemy, const unsigned int damage)
 void EnemyDeath(Enemy* const enemy)
 {
     if(!enemy->active) return;
+    PlaySound(*(enemy->explosion));
     enemy->deathStartedAt = GetTime();
     enemy->deathTimer = 0.3f; // 6f of explosion animated at 20fps
 }
@@ -180,7 +181,6 @@ void EnemyDeath(Enemy* const enemy)
 void DrawEnemy(const Enemy* const enemy)
 {
     if(!enemy->active) return;
-
     Rectangle dest = { enemy->currPos.x, enemy->currPos.y, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE };
     Vector2 origin = { 0, 0 };
 
@@ -196,12 +196,13 @@ void DrawEnemy(const Enemy* const enemy)
     }
 }
 
-void DeactivateEnemy(Enemy* const enemy)
+void DeactivateEnemy(Enemy* const enemy, bool gameOver)
 {
     enemy->active = false;
     enemy->currPos = enemy->startPos;
 
     // decrease enemy count
+    if(gameOver) return;
     switch (enemy->type)
     {
         case FlyStraight:

@@ -10,10 +10,10 @@
 #define BOSS_SPRITE_SIDE 98
 
 // Global counter of enemy spawns
-extern unsigned int flyStraightSpawnCount;
-extern unsigned int flyDiagonalRSpawnCount;
-extern unsigned int flyDiagonalLSpawnCount;
-extern unsigned int bossSpawnCount;
+extern int flyStraightSpawnCount;
+extern int flyDiagonalRSpawnCount;
+extern int flyDiagonalLSpawnCount;
+extern int bossSpawnCount;
 
 typedef enum EnemyType
 {
@@ -56,12 +56,16 @@ typedef struct Enemy
     unsigned int collisionSide;
     Rectangle collision;
     bool drawCollision;
+
+    // sound
+    Sound* shooting;
+    Sound* explosion;
 } Enemy;
 
 void InitEnemy(Enemy* const enemy, EnemyType type, BulletPool* const bulletPool, const unsigned int startHP,
     const unsigned int damage, const float hSpeed, const float vSpeed, const float shotInterval,
     const Vector2 startPos, Texture2D* const enemySprite, SpriteAnimation* const death, 
-    const unsigned int collisionSide, const bool drawCollision);
+    const unsigned int collisionSide, const bool drawCollision, Sound* const shooting, Sound* const explosion);
 
 void FreeEnemy(Enemy* enemy);
 
@@ -75,6 +79,6 @@ void EnemyDeath(Enemy* const enemy);
 
 void DrawEnemy(const Enemy* const enemy);
 
-void DeactivateEnemy(Enemy* const enemy);
+void DeactivateEnemy(Enemy* const enemy, bool gameOver);
 
 #endif // ENEMY_H

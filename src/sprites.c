@@ -6,7 +6,6 @@
 
 Texture2D SelectSprite(const Image* const atlas, Rectangle selector)
 {
-	// FIXME Might need to malloc to keep from disappearing when out of scope
 	Image frameImg = ImageCopy(*atlas);
 	ImageCrop(&frameImg, selector);
 	return LoadTextureFromImage(frameImg);

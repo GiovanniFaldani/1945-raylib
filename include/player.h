@@ -8,6 +8,8 @@
 
 #define PLAYER_SPRITE_SIDE 65
 
+extern int gameOver;
+
 typedef struct Player
 {
     // Base parameters
@@ -40,6 +42,10 @@ typedef struct Player
     unsigned int collisionSide;
     Rectangle collision;
     bool drawCollision;
+
+    // sound
+    Sound shooting;
+    Sound explosion;
 } Player;
 
 void InitPlayer(Player* const player, const Image* const atlas, const unsigned int lives,

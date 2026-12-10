@@ -9,7 +9,7 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas)
 
     // maybe consider making a different pool for boss bullets
 
-    // load sprites and animations first
+    // load sounds, sprites and animations first
     data->bulletSprite = SelectSprite(atlas, 
         (Rectangle){268, 103, BULLET_SPRITE_SIDE, BULLET_SPRITE_SIDE});
 
@@ -31,20 +31,25 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas)
     data->flyDiagonalLSprite = SelectSprite(atlas,
         (Rectangle){235, 4, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE});
 
+    data->shooting = LoadSound("assets/audio/snd_explosion1.wav");
+    data->explosion = LoadSound("assets/audio/snd_explosion2.wav");
+
     // Initialize pools
     InitBulletPool(&(data->bulletPool), 50, (Vector2){-10000, 10000}, &(data->bulletSprite), 16, true);
 
     InitEnemyPool(&(data->flyStraightEnemies), FlyStraight, 5, 1, 1, 50.f, 50.f, 2.f,
         (Vector2){-10000, -10000}, &(data->flyStraightSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
-        &(data->bulletPool));
+        &(data->shooting), &(data->explosion), &(data->bulletPool));
 
     InitEnemyPool(&(data->flyDiagonalREnemies), FlyDiagonalR, 2, 1, 1, 100.f, 100.f, 1.5f,
         (Vector2){-10000, -10000}, &(data->flyDiagonalRSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
-        &(data->bulletPool));
+        &(data->shooting), &(data->explosion), &(data->bulletPool));
     
     InitEnemyPool(&(data->flyDiagonalLEnemies), FlyDiagonalL, 2, 1, 1, 100.f, 100.f, 1.5f,
         (Vector2){-10000, -10000}, &(data->flyDiagonalLSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
-        &(data->bulletPool));
+        &(data->shooting), &(data->explosion), &(data->bulletPool));
+
+    data->bossEnemies.size = 0;
 
 
     data->flyStraightSpawnInterval = 1.1f;
@@ -77,7 +82,7 @@ void UpdateEnemyData(EnemyData* const data, float deltaTime)
     if(data->flyStraightSpawnCooldown > 0)
     {
         data->flyStraightSpawnCooldown -= deltaTime;
-        if(data->flyStraightSpawnCooldown <= 0 && flyStraightSpawnCount > 0)
+        if(data->flyStraightSpawnCooldown <= 0 && flyStraightSpawnCount >= 1)
         {
             // randomize spawn times by +- 1s
             data->flyStraightSpawnCooldown = data->flyStraightSpawnInterval + (rand() % 3 - 1);
@@ -95,7 +100,7 @@ void UpdateEnemyData(EnemyData* const data, float deltaTime)
     if(data->flyDiagonalRSpawnCooldown > 0)
     {
         data->flyDiagonalRSpawnCooldown -= deltaTime;
-        if(data->flyDiagonalRSpawnCooldown <= 0 && flyDiagonalRSpawnCount > 0)
+        if(data->flyDiagonalRSpawnCooldown <= 0 && flyDiagonalRSpawnCount >= 1)
         {
             // randomize spawn times by +- 1s
             data->flyDiagonalRSpawnCooldown = data->flyDiagonalRSpawnInterval + (rand() % 3 - 1);
@@ -113,7 +118,7 @@ void UpdateEnemyData(EnemyData* const data, float deltaTime)
     if(data->flyDiagonalLSpawnCooldown > 0)
     {
         data->flyDiagonalLSpawnCooldown -= deltaTime;
-        if(data->flyDiagonalLSpawnCooldown <= 0 && flyDiagonalLSpawnCount > 0)
+        if(data->flyDiagonalLSpawnCooldown <= 0 && flyDiagonalLSpawnCount >= 1)
         {
             // randomize spawn times by +- 1s
             data->flyDiagonalLSpawnCooldown = data->flyDiagonalLSpawnInterval + (rand() % 3 - 1);
@@ -141,4 +146,27 @@ void DrawEnemyData(const EnemyData* const data)
     DrawPooledEnemies(&(data->flyDiagonalLEnemies));
 
     DrawPooledBullets(&(data->bulletPool));
+}
+
+void DeactivateAllEnemies(EnemyData* const enemyData)
+{
+    for(int i = 0; i < enemyData->flyStraightEnemies.size; ++i)
+    {
+        DeactivateEnemy(&(enemyData->flyStraightEnemies.enemies[i]), true);
+    }
+
+    for(int i = 0; i < enemyData->flyDiagonalREnemies.size; ++i)
+    {
+        DeactivateEnemy(&(enemyData->flyDiagonalREnemies.enemies[i]), true);
+    }
+
+    for(int i = 0; i < enemyData->flyDiagonalLEnemies.size; ++i)
+    {
+        DeactivateEnemy(&(enemyData->flyDiagonalLEnemies.enemies[i]), true);
+    }
+
+    for(int i = 0; i < enemyData->bossEnemies.size; ++i)
+    {
+        DeactivateEnemy(&(enemyData->bossEnemies.enemies[i]), true);
+    }
 }

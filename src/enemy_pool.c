@@ -4,9 +4,10 @@
 void InitEnemyPool(EnemyPool* const pool, const EnemyType type,  const unsigned int size, const unsigned int startHP,
     const unsigned int damage, const float hSpeed, const float vSpeed, const float shotInterval,
     const Vector2 startPos, Texture2D* const enemySprite, SpriteAnimation* const enemyDeath,
-    const unsigned int collisionSide, const bool drawCollision, BulletPool* const bulletPool)
+    const unsigned int collisionSide, const bool drawCollision, Sound* const shooting, 
+    Sound* const explosion, BulletPool* const bulletPool)
 {
-    // TODO init the given size of enemies of given type
+    // init the given size of enemies of given type
     TraceLog(LOG_INFO, "Initializing enemy pool...", type);
     pool->size = size;
 
@@ -20,7 +21,7 @@ void InitEnemyPool(EnemyPool* const pool, const EnemyType type,  const unsigned 
     for(int i = 0; i < size; ++i)
     {
         InitEnemy(&(pool->enemies[i]), type, bulletPool, startHP, damage, hSpeed, vSpeed, shotInterval,
-            startPos, enemySprite, enemyDeath, collisionSide, drawCollision);
+            startPos, enemySprite, enemyDeath, collisionSide, drawCollision, shooting, explosion);
     }
 
     TraceLog(LOG_INFO, "Enemy Pool Initialized!");

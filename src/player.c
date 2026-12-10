@@ -1,5 +1,6 @@
 #include "player.h"
 #include "raymath.h"
+#include <stdlib.h>
 
 void InitPlayer(Player* const player, const Image* const atlas, const unsigned int lives,
     const float hSpeed, const float vSpeed, const Vector2 startPos,
@@ -61,6 +62,16 @@ void InitPlayer(Player* const player, const Image* const atlas, const unsigned i
     const unsigned int bulletCollisionSide = 16;
     InitBulletPool(&(player->bulletPool), 20, (Vector2){10000, 10000}, &(player->bulletSprite),
         bulletCollisionSide, player->drawCollision);
+
+    // Load sounds
+    player->shooting = LoadSound("assets/extra/Explosion1.wav");
+    player->explosion = LoadSound("assets/audio/snd_explosion2.wav");
+
+    if(player->shooting.frameCount == 0 || player->explosion.frameCount == 0)
+    {
+        TraceLog(LOG_FATAL, "Could not locate sound assets!");
+        exit(-5);
+    }
 }
 
 void FreePlayer(Player* player)
@@ -73,12 +84,21 @@ void FreePlayer(Player* player)
     DisposeSpriteAnimation(&(player->death));
     DisposeSpriteAnimation(&(player->spawn));
 
+    // Free sound data
+    UnloadSound(player->shooting);
+    UnloadSound(player->explosion);
+
     TraceLog(LOG_INFO, "Player successfully deallocated!");
 }
 
 void UpdatePlayer(Player* const player, const float deltaTime)
 {
-    if(player->lives == 0) return; // No more lives, game over
+    if(player->lives == 0) 
+    {
+        player->invincible = true;
+        gameOver = 1;
+        return; // No more lives, game over
+    }
 
     else if(player->deathTimer > 0) // animation duration for 1 full cycle of explosion anim = 7/20 = 0,35s
     {
@@ -116,7 +136,16 @@ void UpdatePlayer(Player* const player, const float deltaTime)
         if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
             player->currPos.y += player->vSpeed * deltaTime;
 
-        // TODO Check screen bounds and override position
+        // Check screen bounds and override player position
+        if(player->currPos.x < 0) 
+            player->currPos.x = 0;
+        if(player->currPos.x > GetScreenWidth() - PLAYER_SPRITE_SIDE)
+            player->currPos.x = GetScreenWidth() - PLAYER_SPRITE_SIDE;
+        if(player->currPos.y < 0) 
+            player->currPos.y = 0;
+        if(player->currPos.y > GetScreenHeight() - 100 - PLAYER_SPRITE_SIDE)
+            player->currPos.y = GetScreenHeight() - 100 - PLAYER_SPRITE_SIDE;
+
 
         // Shooting input handling
         if(player->shotCooldown <= 0)
@@ -133,8 +162,7 @@ void UpdatePlayer(Player* const player, const float deltaTime)
                         player->currPos.y + 10
                     };
 
-                    // TODO Add shooting sound
-
+                    PlaySound(player->shooting);
                     ShootBullet(b, shotOrigin, (Vector2){0, -1},
                         player->damage, 1000.f, 2.f);
                         player->shotCooldown = player->shotInterval;
@@ -160,10 +188,9 @@ void PlayerScoreUp(Player* const player, const unsigned int score)
     player->score += score;
 }
 
-// TODO call this on collision with player or player bullet
 void PlayerTakeDamage(Player* const player, const unsigned int damage)
 {
-    // TODO reduce HP and maybe play blinking animation and sound
+    // reduce HP and TODO maybe play blinking animation
     if(player->HP <= damage) 
     {
         player->HP = 0;
@@ -176,7 +203,8 @@ void PlayerTakeDamage(Player* const player, const unsigned int damage)
 
 void PlayerDeath(Player* const player)
 {
-    // TODO play sound
+    // play sound
+    PlaySound(player->explosion);
     player->deathStartedAt = GetTime();
     player->deathTimer = 0.35f;
 }

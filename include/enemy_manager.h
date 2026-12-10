@@ -36,6 +36,10 @@ typedef struct EnemyData
     float bossSpawnInterval;
     float bossSpawnCooldown;
 
+    // sound
+    Sound shooting;
+    Sound explosion;
+
 } EnemyData;
 
 void InitEnemyData(EnemyData* const data, const Image* const atlas);
@@ -45,5 +49,7 @@ void FreeEnemyData(EnemyData* data);
 void UpdateEnemyData(EnemyData* const data, float deltaTime);
 
 void DrawEnemyData(const EnemyData* const data);
+
+void DeactivateAllEnemies(EnemyData* const enemyData);
 
 #endif // ENEMY_MANAGER_H

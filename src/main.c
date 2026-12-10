@@ -1,45 +1,20 @@
-/*******************************************************************************************
-*
-*   raylib [core] example - basic window
-*
-*   Example complexity rating: [★☆☆☆] 1/4
-*
-*   Welcome to raylib!
-*
-*   To test examples, just press F6 and execute 'raylib_compile_execute' script
-*   Note that compiled executable is placed in the same folder as .c file
-*
-*   To test the examples on Web, press F6 and execute 'raylib_compile_execute_web' script
-*   Web version of the program is generated in the same folder as .c file
-*
-*   You can find all basic examples on C:\raylib\raylib\examples folder or
-*   raylib official webpage: www.raylib.com
-*
-*   Enjoy using raylib. :)
-*
-*   Example originally created with raylib 1.0, last time updated with raylib 1.0
-*
-*   Example licensed under an unmodified zlib/libpng license, which is an OSI-certified,
-*   BSD-like license that allows static linking with closed source software
-*
-*   Copyright (c) 2013-2026 Ramon Santamaria (@raysan5)
-*
-********************************************************************************************/
-
 // Build command: clang -I .\include\ -o .\bin\1945.exe -L .\lib -l raylibdll .\src\main.c
 
 // spawn counts
-unsigned int flyStraightSpawnCount = 100;
-unsigned int flyDiagonalRSpawnCount = 40;
-unsigned int flyDiagonalLSpawnCount = 35;
-unsigned int bossSpawnCount = 5;
+int flyStraightSpawnCount = 40;
+int flyDiagonalRSpawnCount = 20;
+int flyDiagonalLSpawnCount = 20;
+int bossSpawnCount = 0;
 
 #include "raylib.h"
 #include "player.h"
 #include "enemy_manager.h"
+#include "ui.h"
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
+
+int gameOver = 0;
 
 void CheckCollisions(Player* player, EnemyData* enemyData)
 {
@@ -56,6 +31,7 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
                 EnemyTakeDamage(&(enemyData->flyStraightEnemies.enemies[j]),
                     player->bulletPool.bullets[i].damage);
                 DeactivateBullet(&(player->bulletPool.bullets[i]));
+                PlayerScoreUp(player, 20);
                 break;
             }
         }
@@ -69,6 +45,7 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
                 EnemyTakeDamage(&(enemyData->flyDiagonalREnemies.enemies[j]),
                     player->bulletPool.bullets[i].damage);
                 DeactivateBullet(&(player->bulletPool.bullets[i]));
+                PlayerScoreUp(player, 20);
                 break;
             }
         }
@@ -82,6 +59,7 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
                 EnemyTakeDamage(&(enemyData->flyDiagonalLEnemies.enemies[j]),
                     player->bulletPool.bullets[i].damage);
                 DeactivateBullet(&(player->bulletPool.bullets[i]));
+                PlayerScoreUp(player, 20);
                 break;
             }
         }
@@ -105,6 +83,7 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
         }
     }
 
+    // collisions with player when applicable
     if(player->invincible) return;
 
     // Check collision between player and enemy bullets
@@ -135,7 +114,7 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
     for(int i = 0; i < enemyData->flyDiagonalREnemies.size; ++i)
     {
         if(!enemyData->flyDiagonalREnemies.enemies[i].active) continue;
-        if(CheckCollisionRecs(player->collision, enemyData->flyStraightEnemies.enemies[i].collision))
+        if(CheckCollisionRecs(player->collision, enemyData->flyDiagonalREnemies.enemies[i].collision))
         {
             EnemyTakeDamage(&(enemyData->flyDiagonalREnemies.enemies[i]),
                 player->damage);
@@ -147,7 +126,7 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
     for(int i = 0; i < enemyData->flyDiagonalLEnemies.size; ++i)
     {
         if(!enemyData->flyDiagonalLEnemies.enemies[i].active) continue;
-        if(CheckCollisionRecs(player->collision, enemyData->flyStraightEnemies.enemies[i].collision))
+        if(CheckCollisionRecs(player->collision, enemyData->flyDiagonalLEnemies.enemies[i].collision))
         {
             EnemyTakeDamage(&(enemyData->flyDiagonalLEnemies.enemies[i]),
                 player->damage);
@@ -171,6 +150,8 @@ int main(void)
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
 
+    InitAudioDevice(); 
+
     const char* appDir = GetApplicationDirectory();
     TraceLog(LOG_INFO, "App Directory: %s", appDir);
 
@@ -183,11 +164,18 @@ int main(void)
         exit(-1);
     }
 
+    Music music = LoadMusicStream("assets/audio/background.mp3");
+    PlayMusicStream(music);
+    SetMasterVolume(.5f);
+
     Player player;
-    InitPlayer(&player, &atlas, 2, 300.f, 300.f, (Vector2){280.f, 500.f}, 37, true);
+    InitPlayer(&player, &atlas, 3, 300.f, 300.f, (Vector2){280.f, 400.f}, 37, true);
 
     EnemyData enemyData;
     InitEnemyData(&enemyData, &atlas);
+
+    UI ui;
+    InitUI(&ui, &atlas);
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
@@ -197,6 +185,9 @@ int main(void)
     float time = 0.f;
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
+        
+        UpdateMusicStream(music);
+
         // Update
         float deltaTime = GetFrameTime();
         int fps = GetFPS();
@@ -207,12 +198,24 @@ int main(void)
         time += deltaTime;
 
         //----------------------------------------------------------------------------------
-        // TODO: Update your variables here
+        // Update your variables here
         //----------------------------------------------------------------------------------
         // do collision checks here in a context that is aware of every collision object in the game
-        CheckCollisions(&player, &enemyData);
-        UpdatePlayer(&player, deltaTime);
-        UpdateEnemyData(&enemyData, deltaTime);
+        if(flyStraightSpawnCount + flyDiagonalRSpawnCount + flyDiagonalLSpawnCount + bossSpawnCount <= 0)
+            // trigger game over
+            gameOver = 1;
+
+        if(gameOver)
+        {
+            DeactivateAllEnemies(&enemyData);
+        }
+        else
+        {
+            CheckCollisions(&player, &enemyData);
+            UpdatePlayer(&player, deltaTime);
+            UpdateEnemyData(&enemyData, deltaTime);
+        }
+
 
         // Draw
         //----------------------------------------------------------------------------------
@@ -222,6 +225,7 @@ int main(void)
 
             DrawPlayer(&player);
             DrawEnemyData(&enemyData);
+            DrawUI(&ui, &player);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -232,6 +236,9 @@ int main(void)
     // Deallocate all objects
     FreePlayer(&player);
     FreeEnemyData(&enemyData);
+    FreeUI(&ui);
+    UnloadMusicStream(music);
+    CloseAudioDevice();
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 
