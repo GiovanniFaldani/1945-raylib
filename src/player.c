@@ -80,27 +80,29 @@ void UpdatePlayer(Player* const player, const float deltaTime)
 {
     if(player->lives == 0) return; // No more lives, game over
 
-    else if(player->spawnTimer > 0)
-    {
-        // Move player into screen from startPos and allow no control
-        player->currPos.y -= player->vSpeed * deltaTime;
-        // decrease timer
-        player->spawnTimer -= deltaTime;
-        
-        // when done, re-enable collision checking
-        if (player->spawnTimer <= 0) player->invincible = false;
-    }
     else if(player->deathTimer > 0) // animation duration for 1 full cycle of explosion anim = 7/20 = 0,35s
     {
         // Accept no input and decrease timer
         player->deathTimer -= deltaTime;
         if (player->deathTimer <= 0) // Death animation over, reset position to start and respawn
         {
+            player->lives--;
             player->HP = 3;
             player->currPos.x = player->startPos.x;
             player->currPos.y = player->startPos.y;
             player->spawnTimer = 1.f;
+            TraceLog(LOG_INFO, "Player died, current lives: %d", player->lives);
         }
+    }
+    else if(player->spawnTimer > 0)
+    {
+        // Move player into screen from startPos and allow no control
+        player->currPos.y -= 100.f * deltaTime;
+        // decrease timer
+        player->spawnTimer -= deltaTime;
+        
+        // when done, re-enable collision checking
+        if (player->spawnTimer <= 0) player->invincible = false;
     }
     else
     {
@@ -151,9 +153,11 @@ void UpdatePlayer(Player* const player, const float deltaTime)
 
     // Bullet update
     UpdatePooledBullets(&(player->bulletPool), deltaTime);
+}
 
-    // Check for death
-    if(player->HP == 0) PlayerDeath(player);
+void PlayerScoreUp(Player* const player, const unsigned int score)
+{
+    player->score += score;
 }
 
 // TODO call this on collision with player or player bullet
@@ -175,7 +179,6 @@ void PlayerDeath(Player* const player)
     // TODO play sound
     player->deathStartedAt = GetTime();
     player->deathTimer = 0.35f;
-    TraceLog(LOG_INFO, "Player died");
 }
 
 void DrawPlayer(Player* const player)

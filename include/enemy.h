@@ -9,6 +9,12 @@
 #define ENEMY_SPRITE_SIDE 32
 #define BOSS_SPRITE_SIDE 98
 
+// Global counter of enemy spawns
+extern unsigned int flyStraightSpawnCount;
+extern unsigned int flyDiagonalRSpawnCount;
+extern unsigned int flyDiagonalLSpawnCount;
+extern unsigned int bossSpawnCount;
+
 typedef enum EnemyType
 {
     FlyStraight,

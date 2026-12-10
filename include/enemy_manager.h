@@ -4,12 +4,11 @@
 #include "bullet_pool.h"
 #include "enemy_pool.h"
 
-// TODO Use a struct to init and hold all enemy pools and sprites of different types and the total enemy bullet pool
-
+// Use a struct to init and hold all enemy pools and sprites of different types and the total enemy bullet pool
 typedef struct EnemyData
 {
     // pools
-    BulletPool bullets;
+    BulletPool bulletPool;
     EnemyPool flyStraightEnemies;
     EnemyPool flyDiagonalREnemies;
     EnemyPool flyDiagonalLEnemies;
@@ -24,20 +23,16 @@ typedef struct EnemyData
     SpriteAnimation death;
     SpriteAnimation bossDeath;
 
-    // Spawn counts and timers
-    unsigned int flyStraightSpawnCount;
+    // Spawn timers
     float flyStraightSpawnInterval;
     float flyStraightSpawnCooldown;
 
-    unsigned int flyDiagonalRSpawnCount;
     float flyDiagonalRSpawnInterval;
     float flyDiagonalRSpawnCooldown;
 
-    unsigned int flyDiagonalLSpawnCount;
     float flyDiagonalLSpawnInterval;
     float flyDiagonalLSpawnCooldown;
 
-    unsigned int bossSpawnCount;
     float bossSpawnInterval;
     float bossSpawnCooldown;
 

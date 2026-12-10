@@ -9,8 +9,6 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas)
 
     // maybe consider making a different pool for boss bullets
 
-    // TODO start with just normal FlyStraight Enemies
-
     // load sprites and animations first
     data->bulletSprite = SelectSprite(atlas, 
         (Rectangle){268, 103, BULLET_SPRITE_SIDE, BULLET_SPRITE_SIDE});
@@ -27,23 +25,42 @@ void InitEnemyData(EnemyData* const data, const Image* const atlas)
     data->flyStraightSprite = SelectSprite(atlas,
         (Rectangle){70, 466, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE});
 
+    data->flyDiagonalRSprite = SelectSprite(atlas,
+        (Rectangle){37, 4, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE});
+
+    data->flyDiagonalLSprite = SelectSprite(atlas,
+        (Rectangle){235, 4, ENEMY_SPRITE_SIDE, ENEMY_SPRITE_SIDE});
 
     // Initialize pools
-    InitBulletPool(&(data->bullets), 50, (Vector2){-10000, 10000}, &(data->bulletSprite), 16, true);
+    InitBulletPool(&(data->bulletPool), 50, (Vector2){-10000, 10000}, &(data->bulletSprite), 16, true);
 
-    InitEnemyPool(&(data->flyStraightEnemies), FlyStraight, 20, 1, 1, 100.f, 100.f, 1.f,
+    InitEnemyPool(&(data->flyStraightEnemies), FlyStraight, 5, 1, 1, 50.f, 50.f, 2.f,
         (Vector2){-10000, -10000}, &(data->flyStraightSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
-        &(data->bullets));
+        &(data->bulletPool));
 
-    data->flyStraightSpawnCount = 20;
-    data->flyStraightSpawnInterval = 5.f;
-    data->flyStraightSpawnCooldown = 5.f;
+    InitEnemyPool(&(data->flyDiagonalREnemies), FlyDiagonalR, 2, 1, 1, 100.f, 100.f, 1.5f,
+        (Vector2){-10000, -10000}, &(data->flyDiagonalRSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
+        &(data->bulletPool));
+    
+    InitEnemyPool(&(data->flyDiagonalLEnemies), FlyDiagonalL, 2, 1, 1, 100.f, 100.f, 1.5f,
+        (Vector2){-10000, -10000}, &(data->flyDiagonalLSprite), &(data->death), ENEMY_SPRITE_SIDE, true,
+        &(data->bulletPool));
+
+
+    data->flyStraightSpawnInterval = 1.1f;
+    data->flyStraightSpawnCooldown = 1.1f;
+
+    data->flyDiagonalRSpawnInterval = 3.f;
+    data->flyDiagonalRSpawnCooldown = 3.f;
+
+    data->flyDiagonalLSpawnInterval = 3.f;
+    data->flyDiagonalLSpawnCooldown = 3.f;
 
 }
 
 void FreeEnemyData(EnemyData* data)
 {
-    FreeBulletPool(&(data->bullets));
+    FreeBulletPool(&(data->bulletPool));
     
     FreeEnemyPool(&(data->flyStraightEnemies));
     FreeEnemyPool(&(data->flyDiagonalREnemies));
@@ -60,26 +77,68 @@ void UpdateEnemyData(EnemyData* const data, float deltaTime)
     if(data->flyStraightSpawnCooldown > 0)
     {
         data->flyStraightSpawnCooldown -= deltaTime;
-        if(data->flyStraightSpawnCooldown <= 0)
+        if(data->flyStraightSpawnCooldown <= 0 && flyStraightSpawnCount > 0)
         {
+            // randomize spawn times by +- 1s
+            data->flyStraightSpawnCooldown = data->flyStraightSpawnInterval + (rand() % 3 - 1);
             Enemy* e = GetEnemyFromPool(&(data->flyStraightEnemies));
             if(e != NULL)
             {
+                // randomize spawn locations
                 Vector2 spawnPos = (Vector2){ rand() % (450 - 50 + 1) + 50, -32 };
-                SpawnEnemy(e, spawnPos, 10.f);
-                data->flyStraightSpawnCooldown = data->flyStraightSpawnInterval;
+                SpawnEnemy(e, spawnPos, 15.f);
+            }
+        }
+    }
+
+    // Spawn Fly Diagonal R enemies
+    if(data->flyDiagonalRSpawnCooldown > 0)
+    {
+        data->flyDiagonalRSpawnCooldown -= deltaTime;
+        if(data->flyDiagonalRSpawnCooldown <= 0 && flyDiagonalRSpawnCount > 0)
+        {
+            // randomize spawn times by +- 1s
+            data->flyDiagonalRSpawnCooldown = data->flyDiagonalRSpawnInterval + (rand() % 3 - 1);
+            Enemy* e = GetEnemyFromPool(&(data->flyDiagonalREnemies));
+            if(e != NULL)
+            {
+                // randomize spawn locations
+                Vector2 spawnPos = (Vector2){ rand() % (100 - 20 + 1) + 20, -32 };
+                SpawnEnemy(e, spawnPos, 15.f);
+            }
+        }
+    }
+
+    // Spawn Fly Diagonal L enemies
+    if(data->flyDiagonalLSpawnCooldown > 0)
+    {
+        data->flyDiagonalLSpawnCooldown -= deltaTime;
+        if(data->flyDiagonalLSpawnCooldown <= 0 && flyDiagonalLSpawnCount > 0)
+        {
+            // randomize spawn times by +- 1s
+            data->flyDiagonalLSpawnCooldown = data->flyDiagonalLSpawnInterval + (rand() % 3 - 1);
+            Enemy* e = GetEnemyFromPool(&(data->flyDiagonalLEnemies));
+            if(e != NULL)
+            {
+                // randomize spawn locations
+                Vector2 spawnPos = (Vector2){ rand() % (420 - 150 + 1) + 420, -32 };
+                SpawnEnemy(e, spawnPos, 15.f);
             }
         }
     }
 
     UpdatePooledEnemies(&(data->flyStraightEnemies), deltaTime);
+    UpdatePooledEnemies(&(data->flyDiagonalREnemies), deltaTime);
+    UpdatePooledEnemies(&(data->flyDiagonalLEnemies), deltaTime);
 
-    UpdatePooledBullets(&(data->bullets), deltaTime);
+    UpdatePooledBullets(&(data->bulletPool), deltaTime);
 }
 
 void DrawEnemyData(const EnemyData* const data)
 {
     DrawPooledEnemies(&(data->flyStraightEnemies));
+    DrawPooledEnemies(&(data->flyDiagonalREnemies));
+    DrawPooledEnemies(&(data->flyDiagonalLEnemies));
 
-    DrawPooledBullets(&(data->bullets));
+    DrawPooledBullets(&(data->bulletPool));
 }

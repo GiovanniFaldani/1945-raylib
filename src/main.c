@@ -28,6 +28,12 @@
 
 // Build command: clang -I .\include\ -o .\bin\1945.exe -L .\lib -l raylibdll .\src\main.c
 
+// spawn counts
+unsigned int flyStraightSpawnCount = 100;
+unsigned int flyDiagonalRSpawnCount = 40;
+unsigned int flyDiagonalLSpawnCount = 35;
+unsigned int bossSpawnCount = 5;
+
 #include "raylib.h"
 #include "player.h"
 #include "enemy_manager.h"
@@ -50,9 +56,106 @@ void CheckCollisions(Player* player, EnemyData* enemyData)
                 EnemyTakeDamage(&(enemyData->flyStraightEnemies.enemies[j]),
                     player->bulletPool.bullets[i].damage);
                 DeactivateBullet(&(player->bulletPool.bullets[i]));
+                break;
+            }
+        }
+
+        for (int j = 0; j < enemyData->flyDiagonalREnemies.size; ++j)
+        {
+            if(!enemyData->flyDiagonalREnemies.enemies[j].active) continue;
+            if(CheckCollisionRecs(player->bulletPool.bullets[i].collision, 
+                enemyData->flyDiagonalREnemies.enemies[j].collision))
+            {
+                EnemyTakeDamage(&(enemyData->flyDiagonalREnemies.enemies[j]),
+                    player->bulletPool.bullets[i].damage);
+                DeactivateBullet(&(player->bulletPool.bullets[i]));
+                break;
+            }
+        }
+
+        for (int j = 0; j < enemyData->flyDiagonalLEnemies.size; ++j)
+        {
+            if(!enemyData->flyDiagonalLEnemies.enemies[j].active) continue;
+            if(CheckCollisionRecs(player->bulletPool.bullets[i].collision, 
+                enemyData->flyDiagonalLEnemies.enemies[j].collision))
+            {
+                EnemyTakeDamage(&(enemyData->flyDiagonalLEnemies.enemies[j]),
+                    player->bulletPool.bullets[i].damage);
+                DeactivateBullet(&(player->bulletPool.bullets[i]));
+                break;
+            }
+        }
+
+    }
+
+    // Check collision between player bullets and enemy bullets
+    for(int i = 0; i < player->bulletPool.size; ++i)
+    {
+        if(!player->bulletPool.bullets[i].active) continue;
+        for (int j = 0; j < enemyData->bulletPool.size; ++j)
+        {
+            if(!enemyData->bulletPool.bullets[j].active) continue;
+            if(CheckCollisionRecs(player->bulletPool.bullets[i].collision, 
+                enemyData->bulletPool.bullets[j].collision))
+            {
+                DeactivateBullet(&(enemyData->bulletPool.bullets[j]));
+                DeactivateBullet(&(player->bulletPool.bullets[i]));
+                break;
             }
         }
     }
+
+    if(player->invincible) return;
+
+    // Check collision between player and enemy bullets
+    for(int i = 0; i < enemyData->bulletPool.size; ++i)
+    {
+        if(!enemyData->bulletPool.bullets[i].active) continue;
+        if(CheckCollisionRecs(player->collision, enemyData->bulletPool.bullets[i].collision))
+        {
+            DeactivateBullet(&(enemyData->bulletPool.bullets[i]));
+            PlayerTakeDamage(player, enemyData->bulletPool.bullets[i].damage);
+            break;
+        }
+    }
+
+    // Check collision between player and enemies
+    for(int i = 0; i < enemyData->flyStraightEnemies.size; ++i)
+    {
+        if(!enemyData->flyStraightEnemies.enemies[i].active) continue;
+        if(CheckCollisionRecs(player->collision, enemyData->flyStraightEnemies.enemies[i].collision))
+        {
+            EnemyTakeDamage(&(enemyData->flyStraightEnemies.enemies[i]),
+                player->damage);
+            PlayerTakeDamage(player, enemyData->flyStraightEnemies.enemies[i].damage);
+            break;
+        }
+    }
+
+    for(int i = 0; i < enemyData->flyDiagonalREnemies.size; ++i)
+    {
+        if(!enemyData->flyDiagonalREnemies.enemies[i].active) continue;
+        if(CheckCollisionRecs(player->collision, enemyData->flyStraightEnemies.enemies[i].collision))
+        {
+            EnemyTakeDamage(&(enemyData->flyDiagonalREnemies.enemies[i]),
+                player->damage);
+            PlayerTakeDamage(player, enemyData->flyDiagonalREnemies.enemies[i].damage);
+            break;
+        }
+    }
+
+    for(int i = 0; i < enemyData->flyDiagonalLEnemies.size; ++i)
+    {
+        if(!enemyData->flyDiagonalLEnemies.enemies[i].active) continue;
+        if(CheckCollisionRecs(player->collision, enemyData->flyStraightEnemies.enemies[i].collision))
+        {
+            EnemyTakeDamage(&(enemyData->flyDiagonalLEnemies.enemies[i]),
+                player->damage);
+            PlayerTakeDamage(player, enemyData->flyDiagonalLEnemies.enemies[i].damage);
+            break;
+        }
+    }
+
 }
 
 //------------------------------------------------------------------------------------
@@ -81,7 +184,7 @@ int main(void)
     }
 
     Player player;
-    InitPlayer(&player, &atlas, 2, 100.f, 100.f, (Vector2){280.f, 500.f}, 37, true);
+    InitPlayer(&player, &atlas, 2, 300.f, 300.f, (Vector2){280.f, 500.f}, 37, true);
 
     EnemyData enemyData;
     InitEnemyData(&enemyData, &atlas);
@@ -106,36 +209,16 @@ int main(void)
         //----------------------------------------------------------------------------------
         // TODO: Update your variables here
         //----------------------------------------------------------------------------------
+        // do collision checks here in a context that is aware of every collision object in the game
         CheckCollisions(&player, &enemyData);
         UpdatePlayer(&player, deltaTime);
         UpdateEnemyData(&enemyData, deltaTime);
-
-        // do collision checks here in a context that is aware of every collision object in the game
 
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
 
             ClearBackground(BLUE);
-
-            // DrawText("Congrats! You created your first window!", 190, 200, 20, LIGHTGRAY);
-
-            // DrawRectangle(200, 200, 150, 100, RED);
-            // DrawRectangleLines(200, 350, 150, 100, PINK);
-            // DrawRectangleLinesEx((Rectangle){200, 450, 150, 100}, 4, DARKGRAY);
-
-            // DrawTextureEx(atlas, (Vector2){400, 300}, 0.f, 0.5f, WHITE);
-
-            // DrawText();
-            // DrawTextEx();
-
-            // GetMousePosition();
-            // IsMouseButtonDown();
-            // IsKeyDown();
-
-            // Rectangle dest = { 200, 200, 65, 65 };
-		    // Vector2 origin = { 0 };
-		    // DrawSpriteAnimationPro(&playerIdleAnim, dest, origin, 0, WHITE);
 
             DrawPlayer(&player);
             DrawEnemyData(&enemyData);
@@ -147,8 +230,8 @@ int main(void)
     // De-Initialization
     //--------------------------------------------------------------------------------------
     // Deallocate all objects
-    FreeEnemyData(&enemyData);
     FreePlayer(&player);
+    FreeEnemyData(&enemyData);
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 

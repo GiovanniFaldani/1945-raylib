@@ -115,7 +115,7 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
                 enemy->currPos.y += enemy->vSpeed * deltaTime;
                 break;
             case Boss:
-                // TODO set boss entrance behavior
+                // TODO set boss entrance behavior and normal behavior
                 break;
             default:
                 break;
@@ -154,8 +154,6 @@ void UpdateEnemy(Enemy* const enemy, float deltaTime)
         // Update collision
         enemy->collision.x = enemy->currPos.x + (0.5f * ENEMY_SPRITE_SIDE) - floorf(0.5f * enemy->collisionSide);
         enemy->collision.y = enemy->currPos.y + (0.5f * ENEMY_SPRITE_SIDE) - floorf(0.5f * enemy->collisionSide);
-
-        if(enemy->HP == 0) EnemyDeath(enemy);
     }
 }
 
@@ -202,4 +200,24 @@ void DeactivateEnemy(Enemy* const enemy)
 {
     enemy->active = false;
     enemy->currPos = enemy->startPos;
+
+    // decrease enemy count
+    switch (enemy->type)
+    {
+        case FlyStraight:
+            flyStraightSpawnCount--;
+            TraceLog(LOG_INFO, "FlyStraight Enemy count: %d", flyStraightSpawnCount);
+            break;
+        case FlyDiagonalR:
+            flyDiagonalRSpawnCount--;
+            TraceLog(LOG_INFO, "FlyDiagonalR Enemy count: %d", flyDiagonalRSpawnCount);
+            break;
+        case FlyDiagonalL:
+            flyDiagonalLSpawnCount--;
+            TraceLog(LOG_INFO, "FlyDiagonalL Enemy count: %d", flyDiagonalLSpawnCount);
+            break;
+        case Boss:
+            bossSpawnCount--;
+            break;
+    }
 }
