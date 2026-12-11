@@ -266,6 +266,7 @@ int main(void)
     FreeEnemyData(&enemyData);
     FreeUI(&ui);
     FreeExtraLifePool(&extraLifePool);
+    UnloadImage(atlas);
     UnloadMusicStream(music);
     CloseAudioDevice();
     CloseWindow();        // Close window and OpenGL context
